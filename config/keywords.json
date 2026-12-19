@@ -2,6 +2,7 @@
   "max_candidates": 40,
   "max_per_source_in_pool": 4,
   "max_deals_in_pool": 6,
+  "max_age_days": 7,
   "summary_max_chars": 220,
   "groups": {
     "ai_engineering": {

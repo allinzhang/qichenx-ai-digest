@@ -23,6 +23,7 @@ SEEN_RETENTION_SECONDS = 7 * 24 * 3600
 DEFAULT_MAX_ENTRIES_PER_FEED = 20
 DEFAULT_MAX_PER_SOURCE_IN_POOL = 4
 DEFAULT_MAX_DEALS_IN_POOL = 6
+DEFAULT_MAX_AGE_DAYS = 7
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 WHITESPACE_RE = re.compile(r"\s+")
 
@@ -102,7 +103,8 @@ def clean_summary(raw_text: str, max_chars: int = 220) -> str:
     return text
 
 
-def _extract_timestamp(entry: Any) -> float:
+def _extract_timestamp(entry: Any) -> float | None:
+    """提取条目发布时间戳；若信源未提供时间字段则返回 None。"""
     for field in ("published_parsed", "updated_parsed"):
         parsed = entry.get(field)
         if parsed:
@@ -110,7 +112,7 @@ def _extract_timestamp(entry: Any) -> float:
                 return float(calendar.timegm(parsed))
             except Exception:
                 continue
-    return time.time()
+    return None
 
 
 def _fetch_feed_content(
@@ -236,6 +238,7 @@ def fetch_candidates(
     limit = max_candidates or int(keywords_cfg.get("max_candidates", 40))
     max_per_source = int(keywords_cfg.get("max_per_source_in_pool", DEFAULT_MAX_PER_SOURCE_IN_POOL))
     max_deals = int(keywords_cfg.get("max_deals_in_pool", DEFAULT_MAX_DEALS_IN_POOL))
+    default_max_age_days = int(keywords_cfg.get("max_age_days", DEFAULT_MAX_AGE_DAYS))
     summary_max_chars = int(keywords_cfg.get("summary_max_chars", 220))
     compiled_groups, exclude_patterns = _compile_keywords(keywords_cfg)
 
@@ -243,9 +246,11 @@ def fetch_candidates(
     proxy_key = os.getenv("PROXY_KEY", "").strip()
     timeout = int(os.getenv("HTTP_TIMEOUT", "20"))
 
-    seen_map = load_seen_urls(seen_path)
+    now_ts = time.time()
+    seen_map = load_seen_urls(seen_path, now_ts=now_ts)
     batch_seen: set[str] = set()
     candidates: list[FeedItem] = []
+    skipped_stale_total = 0
 
     for feed in feeds_cfg:
         if not feed.get("enabled", True):
@@ -256,6 +261,8 @@ def fetch_candidates(
         category = feed.get("category", "general")
         use_proxy = bool(feed.get("use_proxy", False))
         max_entries = int(feed.get("max_entries", DEFAULT_MAX_ENTRIES_PER_FEED))
+        max_age_days = int(feed.get("max_age_days", default_max_age_days))
+        min_published_ts = now_ts - max_age_days * 24 * 3600 if max_age_days > 0 else 0.0
 
         try:
             raw_xml = _fetch_feed_content(
@@ -287,6 +294,12 @@ def fetch_candidates(
             if link in seen_map or link in batch_seen:
                 continue
 
+            extracted_ts = _extract_timestamp(entry)
+            if extracted_ts is not None and min_published_ts > 0 and extracted_ts < min_published_ts:
+                skipped_stale_total += 1
+                continue
+            published_ts = extracted_ts if extracted_ts is not None else now_ts
+
             raw_summary = (
                 entry.get("summary")
                 or entry.get("description")
@@ -307,7 +320,7 @@ def fetch_candidates(
                     title=title,
                     summary=summary,
                     url=link,
-                    published_ts=_extract_timestamp(entry),
+                    published_ts=published_ts,
                     score=score,
                     matched_groups=matched,
                 )
@@ -320,8 +333,9 @@ def fetch_candidates(
         max_deals=max_deals,
     )
     logger.info(
-        "粗筛后候选 %d 条，去重防霸屏后保留 %d 条送入 LLM",
+        "粗筛后候选 %d 条（已过滤超过时间窗口的旧文 %d 条），去重防霸屏后保留 %d 条送入 LLM",
         len(candidates),
+        skipped_stale_total,
         len(selected),
     )
     return selected, seen_map
