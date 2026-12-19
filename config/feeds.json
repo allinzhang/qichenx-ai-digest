@@ -1,0 +1,58 @@
+[
+  {
+    "name": "Hacker News AI",
+    "url": "https://hnrss.org/newest?q=AI+OR+LLM+OR+Claude+OR+DeepSeek+OR+OpenAI+OR+Agent&points=50",
+    "category": "ai_engineering",
+    "use_proxy": true,
+    "enabled": true
+  },
+  {
+    "name": "Simon Willison's Weblog",
+    "url": "https://simonwillison.net/atom/everything/",
+    "category": "ai_engineering",
+    "use_proxy": true,
+    "enabled": true
+  },
+  {
+    "name": "OpenAI News",
+    "url": "https://openai.com/news/rss.xml",
+    "category": "ai_official",
+    "use_proxy": true,
+    "enabled": true
+  },
+  {
+    "name": "Google AI Blog",
+    "url": "https://blog.google/technology/ai/rss/",
+    "category": "ai_official",
+    "use_proxy": true,
+    "enabled": true
+  },
+  {
+    "name": "GitHub free-llm-api-resources",
+    "url": "https://github.com/cheahjs/free-llm-api-resources/commits/main.atom",
+    "category": "deals_and_freebies",
+    "use_proxy": true,
+    "enabled": true
+  },
+  {
+    "name": "V2EX 优惠信息",
+    "url": "https://www.v2ex.com/feed/deals.xml",
+    "category": "deals_and_freebies",
+    "use_proxy": false,
+    "enabled": true
+  },
+  {
+    "name": "V2EX 程序员",
+    "url": "https://www.v2ex.com/feed/programmer.xml",
+    "category": "fde_and_dev",
+    "use_proxy": false,
+    "enabled": true
+  },
+  {
+    "name": "V2EX AI",
+    "url": "https://www.v2ex.com/feed/ai.xml",
+    "category": "ai_engineering",
+    "use_proxy": false,
+    "enabled": true
+  }
+]
