@@ -21,6 +21,7 @@ from src.fetcher import (
 from src.notifiers import BaseNotifier
 from src.notifiers.telegram import TelegramNotifier
 from src.notifiers.wecom import WeComNotifier
+from src.notifiers.wecom_app import WeComAppNotifier
 from src.summarizer import summarize_candidates
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -61,14 +62,61 @@ def load_profiles(profiles_path: Path, profile_filter: str | None = None) -> lis
     return [p for p in profiles if p.get("enabled", True)]
 
 
-def get_notifiers_for_profile(profile: dict[str, Any]) -> list[BaseNotifier]:
-    chat_id_env = str(profile.get("tg_chat_id_env", "TG_CHAT_ID")).strip() or "TG_CHAT_ID"
-    chat_id = os.getenv(chat_id_env, "").strip()
+WECOM_APP_ENV_KEYS = (
+    "wecom_corpid_env",
+    "wecom_agent_id_env",
+    "wecom_secret_env",
+    "wecom_to_user_env",
+)
 
-    candidates: list[BaseNotifier] = [
-        TelegramNotifier(chat_id=chat_id),
-        WeComNotifier(),
-    ]
+
+def _is_telegram_enabled_in_profile(profile: dict[str, Any]) -> bool:
+    if profile.get("telegram") is False:
+        return False
+    if "tg_chat_id_env" in profile:
+        raw = profile.get("tg_chat_id_env")
+        return bool(raw and str(raw).strip())
+    return True
+
+
+def _is_wecom_app_enabled_in_profile(profile: dict[str, Any]) -> bool:
+    if profile.get("wecom_app") is False:
+        return False
+    if profile.get("wecom_app") is True:
+        return True
+    return any(bool(str(profile.get(k) or "").strip()) for k in WECOM_APP_ENV_KEYS)
+
+
+def _build_wecom_app_notifier(profile: dict[str, Any]) -> WeComAppNotifier:
+    corpid_env = str(profile.get("wecom_corpid_env") or "WECOM_CORPID").strip() or "WECOM_CORPID"
+    agent_id_env = (
+        str(profile.get("wecom_agent_id_env") or "WECOM_AGENT_ID").strip() or "WECOM_AGENT_ID"
+    )
+    secret_env = str(profile.get("wecom_secret_env") or "WECOM_SECRET").strip() or "WECOM_SECRET"
+    to_user_env = (
+        str(profile.get("wecom_to_user_env") or "WECOM_TO_USER").strip() or "WECOM_TO_USER"
+    )
+
+    return WeComAppNotifier(
+        corpid=os.getenv(corpid_env, ""),
+        agent_id=os.getenv(agent_id_env, ""),
+        secret=os.getenv(secret_env, ""),
+        to_user=os.getenv(to_user_env, "@all"),
+    )
+
+
+def get_notifiers_for_profile(profile: dict[str, Any]) -> list[BaseNotifier]:
+    candidates: list[BaseNotifier] = []
+
+    if _is_telegram_enabled_in_profile(profile):
+        chat_id_env = str(profile.get("tg_chat_id_env", "TG_CHAT_ID")).strip() or "TG_CHAT_ID"
+        chat_id = os.getenv(chat_id_env, "").strip()
+        candidates.append(TelegramNotifier(chat_id=chat_id))
+
+    if _is_wecom_app_enabled_in_profile(profile):
+        candidates.append(_build_wecom_app_notifier(profile))
+
+    candidates.append(WeComNotifier())
     return [notifier for notifier in candidates if notifier.is_enabled()]
 
 
@@ -147,16 +195,37 @@ def main() -> int:
             continue
 
         if args.dry_run:
-            tg = TelegramNotifier()
-            print(f"\n========== DRY RUN 预览 [Profile: {pid}] ==========\n")
-            print(tg.format_message(digest))
-            print("\n====================================================\n")
+            show_tg = _is_telegram_enabled_in_profile(profile)
+            show_wecom_app = _is_wecom_app_enabled_in_profile(profile)
+            if not show_tg and not show_wecom_app:
+                show_tg = True
+
+            if show_tg:
+                tg = TelegramNotifier()
+                print(f"\n========== DRY RUN 预览 [Profile: {pid} | Telegram HTML] ==========\n")
+                print(tg.format_message(digest))
+                print("\n====================================================================\n")
+
+            if show_wecom_app:
+                wecom_app = _build_wecom_app_notifier(profile)
+                md_text = wecom_app.format_message(digest)
+                chunks = wecom_app._split_chunks(md_text)
+                total_bytes = len(md_text.encode("utf-8"))
+                print(
+                    f"\n========== DRY RUN 预览 [Profile: {pid} | 企业微信 Markdown | "
+                    f"{total_bytes} bytes | {len(chunks)} 片 | touser={wecom_app.to_user}] ==========\n"
+                )
+                for idx, chunk in enumerate(chunks, start=1):
+                    if len(chunks) > 1:
+                        print(f"--- [分片 {idx}/{len(chunks)} | {len(chunk.encode('utf-8'))} bytes] ---")
+                    print(chunk)
+                print("\n==============================================================================\n")
             continue
 
         notifiers = get_notifiers_for_profile(profile)
         if not notifiers:
             logger.error(
-                "Profile [%s] 未检测到已启用的推送渠道（请检查环境变量 %s）。",
+                "Profile [%s] 未检测到已启用的推送渠道（请检查 Telegram 环境变量 %s 或企业微信自建应用环境变量 WECOM_CORPID/WECOM_AGENT_ID/WECOM_SECRET）。",
                 pid,
                 profile.get("tg_chat_id_env", "TG_CHAT_ID"),
             )

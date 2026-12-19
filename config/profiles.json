@@ -4,6 +4,8 @@
     "name": "AI 每日早报",
     "enabled": true,
     "tg_chat_id_env": "TG_CHAT_ID",
+    "wecom_app": true,
+    "wecom_to_user_env": "WECOM_TO_USER",
     "max_main_items": 20,
     "max_deal_items": 2,
     "preferred_categories": [
@@ -20,6 +22,8 @@
     "name": "AI 产品与行业早报（示例）",
     "enabled": false,
     "tg_chat_id_env": "TG_CHAT_ID_PM",
+    "wecom_app": false,
+    "wecom_to_user_env": "WECOM_TO_USER_PM",
     "max_main_items": 15,
     "max_deal_items": 0,
     "preferred_categories": [
