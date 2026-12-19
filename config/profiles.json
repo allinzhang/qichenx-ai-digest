@@ -1,0 +1,32 @@
+[
+  {
+    "id": "owner",
+    "name": "AI 每日早报",
+    "enabled": true,
+    "tg_chat_id_env": "TG_CHAT_ID",
+    "max_main_items": 20,
+    "max_deal_items": 2,
+    "preferred_categories": [
+      "ai_official",
+      "ai_aggregator",
+      "ai_engineering",
+      "fde_and_dev",
+      "deals_and_freebies"
+    ],
+    "custom_prompt": "我是一名 AI 工程师 / FDE。重点关注：一线模型与 API 能力更新、真实横评与 Benchmark、Coding Agent / MCP / Agent 生产落地经验、Eval 与降本增效实战、高价值开源新工具、AI 大牛的一手技术观点。严禁推荐：基础入门教程、纯融资公关稿、无代码落地的纯水文、虚拟主机/VPS 广告。宁缺毋滥，真正有价值才推荐。"
+  },
+  {
+    "id": "example_pm",
+    "name": "AI 产品与行业早报（示例）",
+    "enabled": false,
+    "tg_chat_id_env": "TG_CHAT_ID_PM",
+    "max_main_items": 15,
+    "max_deal_items": 0,
+    "preferred_categories": [
+      "ai_official",
+      "ai_aggregator",
+      "ai_engineering"
+    ],
+    "custom_prompt": "关注 AI 产品形态创新、大厂发布、行业格局与用户体验变化，过滤底层代码库和编程语言细节更新。"
+  }
+]

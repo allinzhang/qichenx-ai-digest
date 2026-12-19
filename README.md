@@ -5,7 +5,9 @@
 ## 核心特性
 
 - **零数据库**：仅通过本地 `data/seen_urls.json` 去重，自动清理 7 天前历史记录。
-- **极低 Token 消耗**：代码端先完成去重 + 正则关键词粗筛 + 截断（≤220字），每天最多取前 **25 条** 候选项发起 **1 次** DeepSeek API 调用。
+- **极低 Token 消耗**：代码端先完成单源截断、去重、正则粗筛与单源防霸屏（每源最多入池 4 条），每个启用的订阅者 Profile 每天仅发起 **1 次** DeepSeek API 调用。
+- **主资讯 + 独立福利区**：主资讯宁缺毋滥（默认上限 20 条，可设 `null` 不限），福利区独立分栏且严格 ≤2 条，不挤占正文额度。
+- **多人定制与自定义提示词**：通过 `config/profiles.json` 为不同订阅者配置独立偏好分类、自定义 `custom_prompt` 与独立 `TG_CHAT_ID` 环境变量。
 - **国内外分流**：海外 RSS 与 Telegram API 经 Cloudflare Worker 中转（`X-Proxy-Key` 鉴权）；国内源直连。
 - **配置与推送解耦**：信源与关键词外置在 `config/`，推送层抽象在 `src/notifiers/`（内置 Telegram HTML 推送，预留企业微信接口）。
 
@@ -15,8 +17,9 @@
 ai-digest/
 ├── AI_RULES.md                 # 项目核心架构约束
 ├── config/
-│   ├── feeds.json              # RSS/Atom 信源清单（含 use_proxy 标记）
-│   └── keywords.json           # 粗筛正则关键词与权重配置
+│   ├── feeds.json              # RSS/Atom 信源清单（含 use_proxy / max_entries 标记）
+│   ├── keywords.json           # 粗筛正则关键词、权重与防霸屏上限
+│   └── profiles.json           # 多人订阅偏好与自定义提示词配置
 ├── data/                       # 运行时自动生成 seen_urls.json（已 gitignore）
 ├── src/
 │   ├── main.py                 # 主入口

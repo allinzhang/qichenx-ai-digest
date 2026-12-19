@@ -1,58 +1,146 @@
 [
   {
-    "name": "Hacker News AI",
-    "url": "https://hnrss.org/newest?q=AI+OR+LLM+OR+Claude+OR+DeepSeek+OR+OpenAI+OR+Agent&points=50",
-    "category": "ai_engineering",
+    "name": "smol.ai AI News",
+    "url": "https://news.smol.ai/rss.xml",
+    "category": "ai_aggregator",
     "use_proxy": true,
-    "enabled": true
+    "enabled": true,
+    "max_entries": 10
   },
   {
-    "name": "Simon Willison's Weblog",
-    "url": "https://simonwillison.net/atom/everything/",
-    "category": "ai_engineering",
+    "name": "Import AI (Jack Clark)",
+    "url": "https://importai.substack.com/feed",
+    "category": "ai_aggregator",
     "use_proxy": true,
-    "enabled": true
+    "enabled": true,
+    "max_entries": 10
+  },
+  {
+    "name": "Interconnects (Nathan Lambert)",
+    "url": "https://www.interconnects.ai/feed",
+    "category": "ai_aggregator",
+    "use_proxy": true,
+    "enabled": true,
+    "max_entries": 10
+  },
+  {
+    "name": "Hacker News Frontpage",
+    "url": "https://hnrss.org/frontpage",
+    "category": "fde_and_dev",
+    "use_proxy": true,
+    "enabled": true,
+    "max_entries": 20
   },
   {
     "name": "OpenAI News",
     "url": "https://openai.com/news/rss.xml",
     "category": "ai_official",
     "use_proxy": true,
-    "enabled": true
+    "enabled": true,
+    "max_entries": 15
   },
   {
     "name": "Google AI Blog",
     "url": "https://blog.google/technology/ai/rss/",
     "category": "ai_official",
     "use_proxy": true,
-    "enabled": true
+    "enabled": true,
+    "max_entries": 15
   },
   {
-    "name": "GitHub free-llm-api-resources",
-    "url": "https://github.com/cheahjs/free-llm-api-resources/commits/master.atom",
-    "category": "deals_and_freebies",
+    "name": "Hugging Face Blog",
+    "url": "https://huggingface.co/blog/feed.xml",
+    "category": "ai_official",
     "use_proxy": true,
-    "enabled": true
+    "enabled": true,
+    "max_entries": 15
+  },
+  {
+    "name": "Cloudflare Blog",
+    "url": "https://blog.cloudflare.com/rss/",
+    "category": "fde_and_dev",
+    "use_proxy": true,
+    "enabled": true,
+    "max_entries": 15
+  },
+  {
+    "name": "Latent Space",
+    "url": "https://www.latent.space/feed",
+    "category": "ai_engineering",
+    "use_proxy": true,
+    "enabled": true,
+    "max_entries": 10
+  },
+  {
+    "name": "Eugene Yan",
+    "url": "https://eugeneyan.com/rss/",
+    "category": "ai_engineering",
+    "use_proxy": true,
+    "enabled": true,
+    "max_entries": 10
+  },
+  {
+    "name": "Chip Huyen",
+    "url": "https://huyenchip.com/feed.xml",
+    "category": "ai_engineering",
+    "use_proxy": true,
+    "enabled": true,
+    "max_entries": 10
+  },
+  {
+    "name": "Lilian Weng (Lil'Log)",
+    "url": "https://lilianweng.github.io/index.xml",
+    "category": "ai_engineering",
+    "use_proxy": true,
+    "enabled": true,
+    "max_entries": 10
+  },
+  {
+    "name": "Sebastian Raschka (Ahead of AI)",
+    "url": "https://magazine.sebastianraschka.com/feed",
+    "category": "ai_engineering",
+    "use_proxy": true,
+    "enabled": true,
+    "max_entries": 10
+  },
+  {
+    "name": "Simon Willison's Weblog",
+    "url": "https://simonwillison.net/atom/everything/",
+    "category": "ai_engineering",
+    "use_proxy": true,
+    "enabled": true,
+    "max_entries": 15
+  },
+  {
+    "name": "宝玉的分享 (baoyu.io)",
+    "url": "https://baoyu.io/feed.xml",
+    "category": "ai_engineering",
+    "use_proxy": true,
+    "enabled": true,
+    "max_entries": 15
+  },
+  {
+    "name": "阮一峰的网络日志",
+    "url": "https://www.ruanyifeng.com/blog/atom.xml",
+    "category": "fde_and_dev",
+    "use_proxy": false,
+    "enabled": true,
+    "max_entries": 10
+  },
+  {
+    "name": "V2EX 技术",
+    "url": "https://www.v2ex.com/feed/tab/tech.xml",
+    "category": "fde_and_dev",
+    "use_proxy": true,
+    "enabled": true,
+    "max_entries": 20
   },
   {
     "name": "V2EX 优惠信息",
     "url": "https://www.v2ex.com/feed/deals.xml",
     "category": "deals_and_freebies",
     "use_proxy": true,
-    "enabled": true
-  },
-  {
-    "name": "V2EX 程序员",
-    "url": "https://www.v2ex.com/feed/programmer.xml",
-    "category": "fde_and_dev",
-    "use_proxy": true,
-    "enabled": true
-  },
-  {
-    "name": "V2EX AI",
-    "url": "https://www.v2ex.com/feed/ai.xml",
-    "category": "ai_engineering",
-    "use_proxy": true,
-    "enabled": true
+    "enabled": true,
+    "max_entries": 20
   }
 ]

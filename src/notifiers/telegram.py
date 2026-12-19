@@ -19,8 +19,8 @@ TG_MAX_LENGTH = 4096
 class TelegramNotifier(BaseNotifier):
     name = "telegram"
 
-    def __init__(self) -> None:
-        self.chat_id = os.getenv("TG_CHAT_ID", "").strip()
+    def __init__(self, chat_id: str | None = None) -> None:
+        self.chat_id = (chat_id if chat_id is not None else os.getenv("TG_CHAT_ID", "")).strip()
         self.bot_token = os.getenv("TG_BOT_TOKEN", "").strip()
         self.worker_url = os.getenv("CF_WORKER_URL", "").strip()
         self.proxy_key = os.getenv("PROXY_KEY", "").strip()
@@ -33,27 +33,44 @@ class TelegramNotifier(BaseNotifier):
         direct = bool(self.bot_token)
         return via_worker or direct
 
-    def format_message(self, digest: dict[str, Any]) -> str:
-        """生成 Telegram HTML 早报，每条严格精炼为 2 行。"""
-        date_str = html.escape(str(digest.get("date", "")))
-        headline = html.escape(str(digest.get("headline", "")))
-        items = digest.get("items", [])
+    def _format_entry(self, item: dict[str, Any], default_tag: str = "•") -> str | None:
+        tag = html.escape(str(item.get("tag", default_tag)).strip() or default_tag)
+        title = html.escape(str(item.get("title", "")).strip())
+        one_liner = html.escape(str(item.get("one_liner", "")).strip())
+        url = html.escape(str(item.get("url", "")).strip(), quote=True)
+        if not title or not url:
+            return None
+        line1 = f'{tag} <a href="{url}"><b>{title}</b></a>'
+        line2 = f"└ {one_liner}"
+        return f"{line1}\n{line2}"
 
-        header = f"<b>☀️ AI 每日早报 | {date_str}</b>"
+    def format_message(self, digest: dict[str, Any]) -> str:
+        """生成 Telegram HTML 早报，每条严格精炼为 2 行，福利区独立分栏。"""
+        date_str = html.escape(str(digest.get("date", "")))
+        profile_name = html.escape(str(digest.get("profile_name", "AI 每日早报")).strip() or "AI 每日早报")
+        headline = html.escape(str(digest.get("headline", "")))
+        items = digest.get("items", []) or []
+        deals = digest.get("deals", []) or []
+
+        header = f"<b>☀️ {profile_name} | {date_str}</b>"
         if headline:
             header += f"\n<i>{headline}</i>"
 
         blocks: list[str] = [header]
         for item in items:
-            tag = html.escape(str(item.get("tag", "•")).strip() or "•")
-            title = html.escape(str(item.get("title", "")).strip())
-            one_liner = html.escape(str(item.get("one_liner", "")).strip())
-            url = html.escape(str(item.get("url", "")).strip(), quote=True)
-            if not title or not url:
-                continue
-            line1 = f'{tag} <a href="{url}"><b>{title}</b></a>'
-            line2 = f"└ {one_liner}"
-            blocks.append(f"{line1}\n{line2}")
+            formatted = self._format_entry(item, default_tag="•")
+            if formatted:
+                blocks.append(formatted)
+
+        deal_blocks: list[str] = []
+        for deal in deals:
+            formatted = self._format_entry(deal, default_tag="🎁")
+            if formatted:
+                deal_blocks.append(formatted)
+
+        if deal_blocks:
+            blocks.append("<b>─── 🎁 今日精选福利 ───</b>")
+            blocks.extend(deal_blocks)
 
         return "\n\n".join(blocks)
 

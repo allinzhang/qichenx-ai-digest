@@ -1,34 +1,35 @@
 {
-  "max_candidates": 25,
+  "max_candidates": 40,
+  "max_per_source_in_pool": 4,
+  "max_deals_in_pool": 6,
   "summary_max_chars": 220,
   "groups": {
-    "deals_and_freebies": {
+    "ai_engineering": {
       "weight": 3,
       "patterns": [
-        "(?i)\\bfree\\s*(tier|api|token|tokens|credits?|quota|llm)\\b",
-        "(?i)\\b(api\\s*credit|promo\\s*code|coupon|discount|giveaway|openrouter|groq|cerebras|sambanova|gemini\\s*free)\\b",
-        "(免费|白嫖|羊毛|额度|代金券|优惠|折扣|限免|送\\s*token|免费\\s*api|开源免费|薅羊毛)"
-      ]
-    },
-    "ai_engineering": {
-      "weight": 2,
-      "patterns": [
-        "(?i)\\b(llm|rag|agent|agentic|mcp|model\\s*context\\s*protocol|prompt|eval|evals|fine-?tun(e|ing)|embedding|vector|tokenizer|context\\s*window|function\\s*call|tool\\s*use|structured\\s*output)\\b",
-        "(?i)\\b(deepseek|claude|anthropic|openai|gpt-?\\d|o[134]-?(mini|pro)?|gemini|qwen|llama|mistral|vllm|ollama|cursor|windsurf|codex|cline|aider|langgraph|litellm)\\b",
-        "(大模型|智能体|提示词|推理|微调|量化|上下文|多模态|代码生成|AI\\s*编程|AI\\s*工程)"
+        "(?i)\\b(llm|rag|agent|agentic|mcp|model\\s*context\\s*protocol|prompt|eval|evals|fine-?tun(e|ing)|rlhf|post-?training|reasoning|embedding|vector|context\\s*window|function\\s*call|tool\\s*use|structured\\s*output|coding\\s*agent)\\b",
+        "(?i)\\b(deepseek|claude|anthropic|openai|gpt-?\\d|o[134]-?(mini|pro)?|gemini|qwen|llama|mistral|vllm|sglang|ollama|cursor|windsurf|codex|claude\\s*code|cline|aider|langgraph|litellm)\\b",
+        "(大模型|智能体|提示词|推理|微调|量化|上下文|多模态|代码生成|AI\\s*编程|AI\\s*工程|评测)"
       ]
     },
     "fde_and_dev": {
       "weight": 2,
       "patterns": [
-        "(?i)\\b(fde|forward\\s*deployed|solutions?\\s*engineer|field\\s*engineer|customer\\s*engineering|deployment|production|observability|latency|throughput|benchmark|workflow|automation|sandbox|sdk|cli|api)\\b",
+        "(?i)\\b(fde|forward\\s*deployed|solutions?\\s*engineer|architecture|production|observability|latency|throughput|benchmark|workflow|automation|sandbox|sdk|cli|api|open\\s*source|webassembly)\\b",
         "(?i)\\b(python|typescript|golang|rust|docker|kubernetes|cloudflare\\s*worker|serverless|postgres|sqlite)\\b",
-        "(架构|工程化|部署|实战|落地|性能优化|高并发|自动化|工作流|开源|开发者|程序员|全栈|后端)"
+        "(架构|工程化|部署|实战|落地|性能优化|高并发|自动化|工作流|开源|开发者|程序员|全栈|后端|周刊)"
+      ]
+    },
+    "deals_and_freebies": {
+      "weight": 1,
+      "patterns": [
+        "(?i)\\b(free\\s*(tier|api|token|tokens|credits?|quota|llm)|api\\s*credit|openrouter|groq|cerebras|sambanova|gemini\\s*free)\\b",
+        "(免费\\s*token|免费\\s*api|白嫖|额度|代金券|限免|送\\s*token|羊毛|开发者福利)"
       ]
     }
   },
   "exclude_patterns": [
-    "(?i)\\b(hiring|job\\s*opening|we\\s*are\\s*hiring)\\b",
-    "(求职|内推|招聘|相亲|二手出|出闲置)"
+    "(?i)\\b(hiring|job\\s*opening|we\\s*are\\s*hiring|shared\\s*hosting|directadmin|cpanel|cheap\\s*vps)\\b",
+    "(求职|内推|招聘|相亲|二手出|出闲置|虚拟主机|免费空间|建站主机|流量卡|电话卡)"
   ]
 }

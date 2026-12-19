@@ -21,6 +21,8 @@ logger = logging.getLogger(__name__)
 
 SEEN_RETENTION_SECONDS = 7 * 24 * 3600
 DEFAULT_MAX_ENTRIES_PER_FEED = 20
+DEFAULT_MAX_PER_SOURCE_IN_POOL = 4
+DEFAULT_MAX_DEALS_IN_POOL = 6
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 WHITESPACE_RE = re.compile(r"\s+")
 
@@ -40,6 +42,7 @@ class FeedItem:
         return {
             "id": index,
             "source": self.source,
+            "category": self.category,
             "title": self.title,
             "summary": self.summary,
             "url": self.url,
@@ -164,12 +167,60 @@ def _score_item(
             score += weight
             matched.append(group_name)
 
-    # 官方博客与免费资源仓库保底分，避免简洁标题被误过滤
-    if score == 0 and category in {"ai_official", "deals_and_freebies"}:
+    # 官方博客、顶级聚合周报与福利源给保底分，避免简洁标题被误过滤
+    if score == 0 and category in {"ai_official", "ai_aggregator", "deals_and_freebies"}:
         score = 1
         matched.append(category)
 
     return score, tuple(matched)
+
+
+def _select_diverse_candidates(
+    candidates: list[FeedItem],
+    limit: int,
+    max_per_source: int,
+    max_deals: int,
+) -> list[FeedItem]:
+    """按分数与时间排序后，限制单源与福利源上限，避免单一信源霸屏。"""
+    candidates.sort(key=lambda item: (item.score, item.published_ts), reverse=True)
+
+    selected: list[FeedItem] = []
+    source_counts: dict[str, int] = {}
+    deals_count = 0
+
+    for item in candidates:
+        if len(selected) >= limit:
+            break
+        if item.category == "deals_and_freebies":
+            if max_deals >= 0 and deals_count >= max_deals:
+                continue
+        if max_per_source > 0 and source_counts.get(item.source, 0) >= max_per_source:
+            continue
+
+        selected.append(item)
+        source_counts[item.source] = source_counts.get(item.source, 0) + 1
+        if item.category == "deals_and_freebies":
+            deals_count += 1
+
+    return selected
+
+
+def filter_candidates_for_profile(
+    candidates: list[FeedItem],
+    profile: dict[str, Any],
+) -> list[FeedItem]:
+    """按订阅者 Profile 的偏好分类与福利开关过滤候选池。"""
+    preferred = set(profile.get("preferred_categories") or [])
+    allow_deals = int(profile.get("max_deal_items", 2) or 0) > 0
+
+    filtered: list[FeedItem] = []
+    for item in candidates:
+        if preferred and item.category not in preferred:
+            continue
+        if not allow_deals and item.category == "deals_and_freebies":
+            continue
+        filtered.append(item)
+    return filtered
 
 
 def fetch_candidates(
@@ -182,7 +233,9 @@ def fetch_candidates(
     feeds_cfg = load_json(feeds_path)
     keywords_cfg = load_json(keywords_path)
 
-    limit = max_candidates or int(keywords_cfg.get("max_candidates", 25))
+    limit = max_candidates or int(keywords_cfg.get("max_candidates", 40))
+    max_per_source = int(keywords_cfg.get("max_per_source_in_pool", DEFAULT_MAX_PER_SOURCE_IN_POOL))
+    max_deals = int(keywords_cfg.get("max_deals_in_pool", DEFAULT_MAX_DEALS_IN_POOL))
     summary_max_chars = int(keywords_cfg.get("summary_max_chars", 220))
     compiled_groups, exclude_patterns = _compile_keywords(keywords_cfg)
 
@@ -260,7 +313,15 @@ def fetch_candidates(
                 )
             )
 
-    candidates.sort(key=lambda item: (item.score, item.published_ts), reverse=True)
-    selected = candidates[:limit]
-    logger.info("粗筛后候选 %d 条，截取前 %d 条送入 LLM", len(candidates), len(selected))
+    selected = _select_diverse_candidates(
+        candidates=candidates,
+        limit=limit,
+        max_per_source=max_per_source,
+        max_deals=max_deals,
+    )
+    logger.info(
+        "粗筛后候选 %d 条，去重防霸屏后保留 %d 条送入 LLM",
+        len(candidates),
+        len(selected),
+    )
     return selected, seen_map
