@@ -29,7 +29,7 @@
   },
   {
     "name": "GitHub free-llm-api-resources",
-    "url": "https://github.com/cheahjs/free-llm-api-resources/commits/main.atom",
+    "url": "https://github.com/cheahjs/free-llm-api-resources/commits/master.atom",
     "category": "deals_and_freebies",
     "use_proxy": true,
     "enabled": true
@@ -38,21 +38,21 @@
     "name": "V2EX 优惠信息",
     "url": "https://www.v2ex.com/feed/deals.xml",
     "category": "deals_and_freebies",
-    "use_proxy": false,
+    "use_proxy": true,
     "enabled": true
   },
   {
     "name": "V2EX 程序员",
     "url": "https://www.v2ex.com/feed/programmer.xml",
     "category": "fde_and_dev",
-    "use_proxy": false,
+    "use_proxy": true,
     "enabled": true
   },
   {
     "name": "V2EX AI",
     "url": "https://www.v2ex.com/feed/ai.xml",
     "category": "ai_engineering",
-    "use_proxy": false,
+    "use_proxy": true,
     "enabled": true
   }
 ]

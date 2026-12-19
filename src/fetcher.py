@@ -20,6 +20,7 @@ import requests
 logger = logging.getLogger(__name__)
 
 SEEN_RETENTION_SECONDS = 7 * 24 * 3600
+DEFAULT_MAX_ENTRIES_PER_FEED = 20
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 WHITESPACE_RE = re.compile(r"\s+")
 
@@ -201,6 +202,7 @@ def fetch_candidates(
         url = feed["url"]
         category = feed.get("category", "general")
         use_proxy = bool(feed.get("use_proxy", False))
+        max_entries = int(feed.get("max_entries", DEFAULT_MAX_ENTRIES_PER_FEED))
 
         try:
             raw_xml = _fetch_feed_content(
@@ -215,8 +217,14 @@ def fetch_candidates(
             logger.warning("抓取信源 [%s] 失败（已跳过）: %s", name, exc)
             continue
 
-        entries = getattr(parsed, "entries", []) or []
-        logger.info("信源 [%s] 获取原始条目 %d 条", name, len(entries))
+        raw_entries = getattr(parsed, "entries", []) or []
+        entries = raw_entries[:max_entries] if max_entries > 0 else raw_entries
+        logger.info(
+            "信源 [%s] 获取原始条目 %d 条，截取前 %d 条处理",
+            name,
+            len(raw_entries),
+            len(entries),
+        )
 
         for entry in entries:
             link = (entry.get("link") or "").strip()
